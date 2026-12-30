@@ -1,0 +1,128 @@
+version: "v0.4"
+project:
+  name: "Sentinel II: A Quadratic Event Bound for Signed Gaussian Mixtures"
+  description: >-
+    In a signed one-dimensional Gaussian sum with n at least one fixed
+    background term, vary only the positive variance of one centered Gaussian
+    with amplitude a exp(−w/8)/sqrt(w), where a is nonzero. On a bounded open
+    spatial interval, at most 4n² + 8n + 2 distinct positive variances admit a
+    stationary interior zero or an endpoint zero. Strict crossing counts are
+    constant along closed variance segments avoiding these events. On any
+    closed positive variance band with k events, at most 2k + 1 representatives
+    suffice to realize the exact image of the crossing count. A separate
+    theorem bounds distinct real zeros of a nonzero sum of m positive-variance
+    Gaussians with polynomial weights of degree at most d by
+    2 floor((d + 2)/2)(m − 1) + d, without any distinctness assumption.
+  authors: ["David Tarkenton"]
+  responsible_maintainers: ["David Tarkenton"]
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv: [math.CA]
+  msc2020: ["26A06", "03B35"]
+sources:
+  - title: "Project Sentinel: Variance Bifurcations and Exact Gamma-Flip Count Recovery"
+    authors: ["David Tarkenton"]
+    type: paper
+    relationship: adapts
+    location: https://sharkquant.ai/research/project-sentinel/paper.pdf
+    author_endorsement: participated
+    note: >-
+      Theorem 1.1 of Sentinel I gives the event model, sextic budget and
+      exact-image recovery. Sentinel II retains that model for nonempty
+      backgrounds but proves a quadratic budget via a separate weighted
+      zero-count bound. It does not re-prove the sharp one-term theorem.
+  - title: "Sentinel II: A Quadratic Event Bound for Signed Gaussian Mixtures"
+    authors: ["David Tarkenton"]
+    type: paper
+    relationship: formalizes
+    location: paper/paper.pdf
+    author_endorsement: participated
+    note: >-
+      Companion manuscript developed alongside the Lean proof. Theorems 1.1,
+      1.2 and 6.1 correspond to the three selected declarations. No claim of
+      historical priority or human peer review is made.
+  - title: "Efficiently Learning Mixtures of Two Gaussians"
+    authors: ["Adam Tauman Kalai", "Ankur Moitra", "Gregory Valiant"]
+    type: paper
+    relationship: background
+    location: https://people.csail.mit.edu/moitra/docs/2g-full.pdf
+    note: "Proposition 7: ordinary Gaussian sums with pairwise distinct variances."
+  - title: "Solving the Ho–Nguyen Conjecture for Gaussian Mixtures"
+    authors: ["Yuyang Zhang", "Qihuang Zhang"]
+    type: paper
+    relationship: background
+    location: https://arxiv.org/abs/2610.27265v1
+    note: "Lemmas B.7–B.8: variation diminution and the one-atom exponential sign test."
+  - title: "Sharp Gaussian Approximation on the Line"
+    authors: ["David Darrow"]
+    type: paper
+    relationship: background
+    location: https://arxiv.org/abs/2612.31705v1
+    note: "Ordinary fixed-profile zero bounds with tied variances and heat-evolution analogues; see the manuscript for distinctions."
+  - title: "A generalized Budan–Fourier approach to generalized Gaussian and exponential mixtures"
+    authors: ["Stefano Bonaccorsi", "Bernard Hanzon", "Giulia Lombardi"]
+    type: paper
+    relationship: background
+    location: https://doi.org/10.3934/math.20241290
+    note: "Zero isolation in a broader function class, not an event-variance count."
+related_formalizations:
+  - id: https://github.com/dtarkent2-sys/sharkquant-sentinel/tree/b2181fb8bd39923d268ce6d7ef499eb77f871385
+    relationship: builds-on
+    note: "Sentinel I is the separate sextic baseline; no dependency on that repository is needed."
+status:
+  scope: >-
+    Three complete results: distinct spatial zeros for nonzero polynomial-weighted
+    sums, the quadratic exceptional-variance bound, and its application to
+    qualitative behavior and exact finite representation of strict crossing
+    counts. Repeated means and variances, signed weights, cancellation, and
+    zero slices are allowed under the corresponding stated hypotheses.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: "Hermes Agent and Proof Finder"
+      tool_setup: >-
+        AI assistance in derivation, Lean proof development, formalization,
+        adversarial review, literature comparison, writing, and packaging.
+        Lean and Comparator checked the selected formal conclusions.
+      prompting_notes: "Keep theorem statements fixed, and separate checked results from explanatory claims and open problems."
+  spend_usd: "not tracked"
+  notes: "David Tarkenton directed the project and is the responsible human author. No line-by-line human audit is claimed."
+fidelity:
+  divergences: >-
+    All three stated main results are checked. The paper's unrestricted square
+    jet surjectivity argument, broader sign domain of the residual-derivative
+    identity, background-decay explanation for a nonzero derivative, and the
+    illustrated numerical comparison are exposition, not additional checked
+    conclusions. The bound concerns exceptional positive variance values, not
+    actual count changes, spatial witness pairs, optimality, or algorithmic cost.
+review:
+  status: agent-reviewed
+  reviewers: ["Proof Finder automated Phase C referee"]
+  notes: >-
+    Native Phase C run 28 approved revision 1 after two automated audits.
+    Native paranoid verification 151 accepted all three targets. This is
+    machine checking and automated review, not independent human peer review.
+alignment:
+  namespace: Sentinel
+  statements:
+    - source: "Companion paper, Theorem 1.2"
+      lean: Sentinel.zero_count
+      module: Main
+      status: proved
+      note: "Distinct, not multiplicity-counted, real zeros; sum nonzero somewhere."
+    - source: "Companion paper, Theorem 1.1"
+      lean: Sentinel.quadratic_event_bound
+      module: Main
+      status: proved
+      note: "Finiteness and the explicit 4n² + 8n + 2 bound for distinct exceptional variances."
+    - source: "Companion paper, Theorem 6.1"
+      lean: Sentinel.sentinelBifurcationV2
+      module: Main
+      status: proved
+      note: "Centered/off-center characterization, crossing-count constancy, and exact representative image on a closed band."
+acknowledgements: "Lean, Mathlib, Comparator, the authors of the cited work, and the AI-assisted workflow disclosed above."

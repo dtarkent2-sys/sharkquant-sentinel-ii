@@ -1,0 +1,330 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[margin=0.95in,top=0.85in,bottom=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\emergencystretch=1.8em
+\raggedbottom
+\usepackage{graphicx,float,booktabs,array,enumitem,tikz,xcolor}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+\definecolor{accent}{RGB}{32,74,135}
+\definecolor{softbg}{RGB}{246,248,252}
+\definecolor{softborder}{RGB}{185,198,220}
+\definecolor{rust}{RGB}{150,60,29}
+\definecolor{teal}{RGB}{0,99,92}
+\author{David Tarkenton}
+\date{}
+\makeatletter
+\let\orig@setauthors\@setauthors
+\def\@setauthors{%
+  \orig@setauthors
+  \par\vspace{5pt}%
+  \vspace{3pt}%
+  {\centering\normalfont\footnotesize December 30, 2026\par}%
+}
+\makeatother
+\title[Sentinel II: a quadratic event bound]{Sentinel II: A quadratic event bound\\ for signed Gaussian mixtures}
+\hypersetup{pdfauthor={David Tarkenton},pdftitle={Sentinel II: A Quadratic Event Bound for Signed Gaussian Mixtures},pdfsubject={Real zeros, variance events and sign changes}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Int}{E_{\mathrm{int}}}
+\newcommand{\Bd}{E_{\partial}}
+\newcommand{\Cent}{E_{0}}
+\newcommand{\Off}{E_{*}}
+\newcommand{\seg}[2]{[ #1,#2 ]_{\mathrm{ord}}}
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+\begin{abstract}
+How many positive variances produce an endpoint zero or a stationary interior zero when one Gaussian varies against a fixed signed Gaussian mixture? For $n\ge1$ background terms with real centers and coefficients, positive variances, a nonzero real amplitude $a$ and endpoints $L<R$, we show that adding $a w^{-1/2}\exp(-x^2/(2w)-w/8)$ produces at most $4n^2+8n+2$ distinct event variances, replacing a sextic bound. The proof bounds the number of distinct real zeros, including tangencies, of a polynomially weighted Gaussian sum that is not identically zero. Six checkers verify the Lean results, including the existence on each compact positive variance band of a finite set realizing every sign-change count attained there, without an efficiency guarantee.
+\end{abstract}
+\maketitle
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.79cm,y=.45cm,font=\footnotesize]
+\foreach \y in {2,4,6,8,10}{\draw[softborder] (0,\y)--(6.06,\y);\node[left] at (-.03,\y) {$10^{\y}$};}
+\draw[black!50] (0,10.15)--(0,.72)--(6.06,.72);
+\foreach \x/\v in {0/1,1/2,2/4,3/8,4/16,5/32,6/64}{\draw[black!50](\x,.72)--(\x,.54);\node[below] at (\x,.54) {$\v$};}
+\node[anchor=west] at (0,10.83) {Event bound};
+\node[anchor=west] at (6.25,.08) {terms $n$};
+\draw[rust,densely dashed,thick] plot coordinates {(0,1.39794)(1,2.06070)(2,3.15076)(3,4.59742)(4,6.25333)(5,7.99927)(6,9.77999)};
+\foreach \x/\y in {0/1.39794,1/2.06070,2/3.15076,3/4.59742,4/6.25333,5/7.99927,6/9.77999}{\draw[draw=rust,fill=white,semithick] (\x,\y) circle (1.7pt);}
+\draw[accent,very thick] plot coordinates {(0,1.14613)(1,1.53148)(2,1.99123)(3,2.50786)(4,3.06221)(5,3.63889)(6,4.22784)};
+\foreach \x/\y in {0/1.14613,1/1.53148,2/1.99123,3/2.50786,4/3.06221,5/3.63889,6/4.22784}{\fill[accent](\x,\y) circle (1.3pt);}
+\node[right,rust,align=left] at (6.08,9.5){\textbf{V1} $\cdot$ sextic\\$6{,}025{,}427{,}335$};
+\node[right,accent,align=left] at (6.08,4.23){\textbf{V2} $\cdot$ quadratic\\$16{,}898$};
+\end{tikzpicture}
+\caption{General upper bounds for $n\ge1$, not observed counts or bounds for special cases. Both axes are logarithmic; $n$ doubles at each step. This arithmetic comparison lies outside the formal theorems.}\label{fig:budget}
+\end{figure}
+\section{Introduction}
+Fix real $c_i,\mu_i$ and $t_i>0$. For $w>0$ write
+\begin{equation}\label{model}
+ B(x)=\sum_{i=1}^n c_i e^{-(x-\mu_i)^2/(2t_i)},\qquad
+ F_w(x)=B(x)+\frac{a}{\sqrt w}e^{-x^2/(2w)-w/8}.
+\end{equation}
+On a fixed window $L<R$ put $E=\Int\cup\Bd$, where
+\begin{align*}
+ \Int&=\{w>0:\exists x\in(L,R),\ F_w(x)=F'_w(x)=0\},\\
+ \Bd&=\{w>0:F_w(L)=0\text{ or }F_w(R)=0\}.
+\end{align*}
+Primes denote spatial derivatives. An event is a variance, not a pair $(w,x)$.
+\begin{theorem}[Quadratic event bound]\label{main}
+Let $n\ge1$, $t_i>0$, $a\ne0$ and $L<R$, with all coefficients and centers real. Then $E$ is finite and $|E|\le 4n^2+8n+2$.
+\end{theorem}
+We pose this question for \eqref{model} on the real line. No genericity or separation is required, and exact cancellations are allowed. An event need not change the number of sign changes. We claim neither optimal growth nor a matching lower bound.
+\newpage
+\topic{The source of the quadratic bound} A stationary zero away from the origin determines its variance. Differentiating the remaining scalar equation gives two factors built from products of background terms. There are $p=n(n+1)/2$ unordered pairs, including the diagonal. The companion manuscript~\cite{V1} bounds the event count in \id{Sentinel.sentinelBifurcation} by \id{eventBudget}, namely
+\begin{equation}\label{old}
+\begin{aligned}
+ U(m,d)&=m+dm(m+1)+(m-1)m(m+1)/3,\\
+ Q_1(n)&=7+U(n,0)+U(n,1)+2U(p,3).
+\end{aligned}
+\end{equation}
+The last term grows as $n^6/12$. We keep the pair count but replace the cubic cost in $p$ by a linear one. Equation~\eqref{old} and Figure~\ref{fig:budget} are comparisons, not additional conclusions of Theorem~\ref{main}.
+\begin{theorem}[Weighted zeros]\label{weighted}
+Let $m,d$ be nonnegative integers, $\mu_i\in\R$, $t_i>0$, and let $P_i$ be real polynomials of degree at most $d$, allowing zero polynomials. If
+\[
+ f(x)=\sum_{i=1}^m P_i(x)e^{-(x-\mu_i)^2/(2t_i)}
+\]
+is nonzero at some real point, its real zero set $Z(f)$ is finite and
+\begin{equation}\label{weightbound}
+ |Z(f)|\le r(d)(m-1)+d,\qquad r(d)=2\left\lfloor\frac{d+2}{2}\right\rfloor .
+\end{equation}
+\end{theorem}
+Each distinct zero counts once, including a tangency. By contrast, a \emph{flip} is a zero $x\in(L,R)$ for which some $\epsilon>0$ gives $F_w(y)F_w(z)<0$ whenever $x-\epsilon<y<x<z<x+\epsilon$. Write $C(w)$ for the number of flips. The last result, stated in full in Section~\ref{recovery}, recovers the range of $C$ on a compact positive band by at most $8n^2+16n+5$ representatives. It is an existence theorem, not an efficient algorithm for isolating events or evaluating signs.
+\subsection*{Relation to earlier work}
+For $d=0$ and distinct variances, Kalai, Moitra and Valiant~\cite[Proposition~7]{KMV} give at most $2(m-1)$ zeros for coefficients not all zero; Moitra and Valiant~\cite[Proposition~19]{MV} restate that result. With ties one must exclude the zero function, not just the zero vector. For common variance, division by a Gaussian leaves an exponential polynomial. The classical extended Chebyshev bound is $(d+1)c-1$ for $c$ distinct centers~\cite[Section~2]{AKR}; we recover the distinct-zero estimate below.
+
+Gaussian convolution diminishes sign variation~\cite[pp.~165--166]{S}. Zhang and Zhang~\cite[Lemma~B.7]{ZZ} allow ties for sign changes. Their Lemma~B.8(ii) already uses an exponential test for one atom: it imposes a double zero, or a triple zero at a sign change. Darrow~\cite[Lemmas~6.4--6.5 and p.~19]{D} obtains the ordinary Gaussian bound even with multiplicity by factoring out a common smoothing time. His Lemma~5.5 approximates a Gaussian times a degree-$d$ polynomial uniformly by sums of $d+1$ ordinary Gaussians. Two fixed values of opposite signs retain their signs under sufficiently close approximation, but a tangency can disappear.
+
+Bonaccorsi, Hanzon and Lombardi~\cite[Section~4, (13)--(16)]{BHL} use Wronskians for generalized Budan--Fourier zero isolation of polynomial--Gaussian sums. Binyamini et al.~\cite[Section~3]{BKLNZ} state a cubic bound on the number of spatial critical points of a fixed positive Gaussian mixture. Here we transport the polynomials exactly, impose simultaneous derivative conditions at tied centers, and count distinct variance values. We make no priority claim.
+\newpage
+\section{Removing a common variance}\label{zeros}
+Each proposed zero $x$ of $f$ will force the same linear functional to annihilate one exponential in a second variable $y$. We first explain how to combine these exponentials with precise control of the sign in $y$. The multiplicities in this construction belong to the test, not to $f$.
+\begin{lemma}[Exponential interpolation]\label{jet}
+Let $\lambda_1,\ldots,\lambda_p$ be distinct real numbers, $p\ge1$. In the span of $e^{\lambda_i y}$ the map prescribing derivatives of orders $0,\ldots,b_j-1$ at distinct sites $z_j$, with $b_j>0$, is bijective if $\sum b_j=p$. If $\sum b_j=p-1$, there is a nonzero member vanishing to exactly those orders, with no other zeros. It changes sign precisely at sites of odd order.
+\end{lemma}
+\begin{proof}
+Divide a putative linear relation by the exponential of largest active rate and let $y\to+\infty$. The limit is the nonzero coefficient of that rate, proving independence. We show that a combination with $q$ active terms cannot vanish to total prescribed order $q$ or more. One term never vanishes. For $q>1$, divide by one active exponential. Multiplication by a smooth nonvanishing factor preserves vanishing conditions by the product rule applied to the factor and its reciprocal. The derivative of the quotient has exactly $q-1$ active rates and is not identically zero.
+
+If the original conditions are at $l\ge1$ ordered sites, differentiation retains $\sum_j(b_j-1)$ conditions there. Rolle gives another $l-1$ zeros in disjoint open gaps. The sum is $\sum_j b_j-1$, so induction proves the assertion. For total $p$ the square linear map is thus injective and hence onto. For total $p-1$ its kernel is nontrivial. An extra root or one further vanishing derivative would reach $p$, which is impossible. Taylor's formula at each site gives the asserted parity rule, and continuity fixes the sign on each remaining interval.
+\end{proof}
+\topic{The broad terms} Let $K_v(z)=(2\pi v)^{-1/2}e^{-z^2/(2v)}$. For $t>v>0$ put
+\[
+ s=t-v,\quad u=vs/t,\qquad \eta(x)=(sx+v\mu)/t.
+\]
+Expansion gives $(x-y)^2/v+(y-\mu)^2/s=(x-\mu)^2/t+(y-\eta(x))^2/u$. Since $vs=tu$, the constants also agree:
+\begin{equation}\label{square}
+ K_v(x-y)K_s(y-\mu)=K_t(x-\mu)K_u(y-\eta(x)).
+\end{equation}
+On polynomials of degree at most $d$ set $T(R)(x)=\int_{\R}R(\eta(x)+z)K_u(z)\,dz$. The binomial expansion of $T(y^j)$ has leading term $(s/t)^jx^j$: the zeroth moment is one, and each positive power of $z$ lowers the possible degree in $x$. Thus $T$ is triangular with nonzero diagonal, even for $s$ arbitrarily small. Solve $T(R)=\sqrt{2\pi t}\,P$ by successive leading-term subtraction. Substituting $z=y-\eta(x)$ in \eqref{square} yields
+\begin{equation}\label{transfer}
+ P(x)e^{-(x-\mu)^2/(2t)}=\int_{\R}K_v(x-y)R(y)K_s(y-\mu)\,dy .
+\end{equation}
+All integrals here and below converge absolutely. After completing a square and translating, each term is a polynomial times $e^{-2\kappa z^2}$ with $\kappa>0$, even after a real exponential tilt. For $|z|\ge1$, $|z|^j\le z^{2j}\le j!\kappa^{-j}e^{\kappa z^2}$; on the remaining compact interval continuity suffices.
+\newpage
+\section{A sign certificate for distinct zeros}
+\begin{proof}[Proof of Theorem~\ref{weighted}]
+Induct strongly on $m$ with $d$ fixed. A nonzero value excludes $m=0$. Let $v$ be the minimum variance, attained by $k\ge1$ terms at $c\le k$ distinct centers forming a set $A$. Sum the densities $R(y)K_s(y-\mu)$ in \eqref{transfer} over the other terms to obtain $h$. Absorbing constants into polynomials, $h$ has $m-k$ terms of degree at most $d$. It may vanish identically.
+
+Set $e_x(y)=e^{xy/v}$ and $W(y)=e^{-y^2/(2v)}$. Division by $K_v(x)>0$ gives
+\begin{equation}\label{functional}
+ \frac{f(x)}{K_v(x)}=\Lambda(e_x)+\int_{\R} e_x(y)W(y)h(y)\,dy .
+\end{equation}
+Indeed $K_v(x-y)/K_v(x)=e_x(y)W(y)$. A minimum-variance term with $P(x)=\sum_{j=0}^d p_j x^j$ contributes to $\Lambda(J)$ the expression
+\[
+ \sqrt{2\pi v}\,W(\mu)\sum_{j=0}^d p_j v^j J^{(j)}(\mu),
+\]
+since $e_x^{(j)}(\mu)=(x/v)^j e_x(\mu)$. Add contributions at equal centers. Thus $\Lambda$ acts on the list of derivatives through order $d$ at $A$, allowing cancellation in every coordinate.
+
+\topic{A nonzero density} Suppose $h\not\equiv0$. Then $m-k\ge1$. Induction gives finitely many zeros of $h$. Its sign is constant on each complementary interval, including the two tails when zeros exist. Let $D$ be the zeros separating opposite signs, $S=|D|$, and write $r=r(d)$. Prescribe at each $z\in A\cup D$ the order
+\begin{equation}\label{cost}
+ b_z=r\mathbf{1}_{A}(z)+\mathbf{1}_{D}(z),\qquad K=\sum_z b_z=rc+S .
+\end{equation}
+Here $r$ is the least even integer at least $d+1$. At each center the test must vanish through derivative order $d$. To preserve its sign at centers outside $D$ we prescribe order $r$; to reverse it at a collision we choose order $r+1$. This is sufficient, not always minimal: for even $d$, order $d+1=r-1$ would also suffice at a collision.
+
+If $f$ had $K+1$ distinct zeros $x_i$, their rates $x_i/v$ would be distinct. Lemma~\ref{jet} gives a nonzero $J=\sum_i u_i e_{x_i}$ with exactly the orders in \eqref{cost} and no other zeros. Thus $\Lambda(J)=0$. Orient $J$ so $Jh$ is positive on one interval outside both zero sets. It stays nonnegative everywhere: the two signs switch together, and a zero of just one factor does not switch either sign. At a point outside the finite union of zero sets, $JWh>0$, hence it has a positive lower bound on a small closed interval of positive length. Summing \eqref{functional} with coefficients $u_i$ gives the contradiction
+\[
+ 0=\Lambda(J)+\int_{\R}JWh>0.
+\]
+This excludes even a finite selection of $K+1$ roots, proving finiteness and the bound $K\le rk+r(m-k-1)+d=r(m-1)+d$.
+
+\topic{Complete cancellation} If $h\equiv0$, \eqref{functional} makes $\Lambda$ nonzero on the jet space, since $f$ is nonzero somewhere. Were there $(d+1)c$ distinct zeros, the associated exponentials would map onto that space by Lemma~\ref{jet} with every order $d+1$. Yet $\Lambda$ annihilates each of them. Thus there are at most $(d+1)c-1\le r(m-1)+d$ zeros. This includes one term, equal variances, and cancellation among broader terms.
+\end{proof}
+\newpage
+\section{Eliminating the variance}\label{variance}
+At a zero of $F_w$ the added term is $-B(x)$, so $aB(x)<0$. At just such a point, spatial differentiation gives
+\begin{equation}\label{deriv}
+ F'_w(x)=B'(x)+x B(x)/w.
+\end{equation}
+For $B'(x)\ne0$ put $V(x)=-xB(x)/B'(x)$. For $B(x)\ne0$ and $w>0$ put
+\[
+ H_x(w)=\tfrac12\log w+\frac{x^2}{2w}+\frac{w}{8},\qquad
+ \rho(x,w)=\log\frac{|B(x)|}{|a|}+H_x(w).
+\]
+With $a\ne0$, the two sets needed in the interior are
+\begin{align*}
+ \Cent&=\{w>0:0\in(L,R),\ B'(0)=0,\ F_w(0)=0\},\\
+ \Off&=\{w>0:\exists x\in(L,R)\setminus\{0\},\ aB(x)<0,\ B'(x)\ne0,\\[-2pt]
+ &\hspace{47mm} w=V(x),\ \rho(x,w)=0\}.
+\end{align*}
+\begin{lemma}\label{split}
+We have $\Int=\Cent\cup\Off$. The sets $\Cent$ and $\Bd$ are finite, with $|\Cent|\le1$ and $|\Bd|\le4$.
+\end{lemma}
+\begin{proof}
+At $x=0$, \eqref{deriv} reduces to $B'(0)$. Elsewhere stationarity at a zero forces $B'(x)\ne0$ and $w=V(x)$. Taking absolute values and logarithms of the cancellation gives $\rho=0$. Conversely this equation restores equal magnitudes by exponentiation, and $aB(x)<0$ restores opposite signs. Equation~\eqref{deriv} then restores stationarity. The two sets need not be disjoint.
+
+At a fixed $x$ there are no solutions if $aB(x)\ge0$. Otherwise we seek a level of $H_x$. Now
+\begin{equation}\label{level}
+ H'_x(w)=\frac{w^2+4w-4x^2}{8w^2}.
+\end{equation}
+The numerator increases strictly on $w>0$. Three distinct solutions would give two distinct derivative zeros by Rolle. This costs at most two variances per endpoint. For $x=0$ the derivative is strictly positive, leaving at most one variance.
+\end{proof}
+\topic{A cancellation in the derivative} Define on the whole line
+\begin{equation}\label{factors}
+ N=xBB''-x(B')^2-BB',\qquad M=xB^2-4BB'-4x(B')^2 .
+\end{equation}
+On the open set where $xBB'\ne0$ and $V>0$, set $T(x)=\rho(x,V(x))$. By the quotient rule $V'=N/(B')^2$. The partial derivative in $x$ vanishes along this graph because $B'/B+x/V=0$. Hence
+\begin{equation}\label{factor}
+ T'=V'\frac{V^2+4V-4x^2}{8V^2}=\frac{NM}{8xB^2(B')^2},
+\end{equation}
+where multiplying the numerator $V^2+4V-4x^2$ by $(B')^2$ gives $xM$. In particular, $N=0$ means that the candidate variance is stationary; $M=0$ means that the added Gaussian is stationary in variance at that spatial point. The latter condition follows since its value at fixed $x$ is $a e^{-H_x(w)}$.
+
+The distinction matters. In a heat evolution all widths advance together. For instance, Darrow~\cite[Lemma~8.5]{D} uses spatial sign variation between successive births to control reversals of a boundary flux. Here the background does not evolve. Instead, \eqref{factor} detects two different reasons for a critical point of the residual. We count zeros of the factors separately, without ever applying Rolle across a singularity.
+\newpage
+\section{Counting different event values}\label{counting}
+If $B\equiv0$, the added term never vanishes and $E$ is empty. Otherwise $B'\not\equiv0$: a constant background would be zero since $B(x)\to0$ as $x\to+\infty$. The analogous question for the two factors in \eqref{factor} has different answers. For example, a single nonzero Gaussian centered at zero has $V$ constant off zero and $N\equiv0$.
+\begin{lemma}\label{nonzero}
+If $B\not\equiv0$, then $M\not\equiv0$.
+\end{lemma}
+\begin{proof}
+Suppose $M\equiv0$. On $x\ge1$ consider $G(x)=e^{4x}B(x)^2$. Write $b=B(x)$ and $p=B'(x)$. If $G'<0$ then $bp<-2b^2$. Since $(p+b)^2\ge0$,
+\[
+ b^2-4p^2\le5b^2+8bp<0,\qquad b^2-4p^2-4bp\le5b^2+4bp<0.
+\]
+Adding the second expression on the left to $x-1$ times the first gives $M(x)<0$, a contradiction. Thus $G$ is nondecreasing there. But $e^{2x}B(x)\to0$ by the negative quadratic part of each exponent, so the nonnegative $G$ vanishes on the ray. This contradicts Theorem~\ref{weighted} for $B$.
+\end{proof}
+\topic{Counting the terms} Write $q_i=-(x-\mu_i)^2/(2t_i)$, $d_i=q'_i$ and $e_i=d_i^2-1/t_i$. The first two derivatives of $e^{q_i}$ have multipliers $d_i,e_i$. In the expansion of \eqref{factors} the ordered pair $(i,j)$ multiplies $c_ic_je^{q_i+q_j}$ by
+\[
+ \begin{array}{c@{\quad}l@{\qquad}c@{\quad}l}
+ N:&-d_j-xd_id_j+xe_j,& M:&x-4d_j-4xd_id_j .
+ \end{array}
+\]
+Merge $(i,j)$ with $(j,i)$ for $i<j$, taking each diagonal only once. Completing the square gives a Gaussian of variance $t_it_j/(t_i+t_j)>0$ centered at $(t_j\mu_i+t_i\mu_j)/(t_i+t_j)$, times a constant absorbed into the polynomial. This leaves $p=n(n+1)/2$ terms of degree at most three, even if some coefficients cancel or parameters coincide.
+\begin{table}[H]
+\centering
+\caption{Applications of \eqref{weightbound} for $B\not\equiv0$. The last row is conditional; these intermediate estimates are not separate conclusions of Theorem~\ref{main}.}\label{bounds}
+\small\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule Function & Terms & Degree cap & Distinct zeros, at most\\\midrule
+$B$ & $n$ & $0$ & $2n-2$\\
+$B'$ & $n$ & $1$ & $2n-1$\\
+$M$ & $p$ & $3$ & $4p-1$\\
+$N$, if $N\not\equiv0$ & $p$ & $3$ & $4p-1$\\\bottomrule
+\end{tabular*}
+\end{table}
+\topic{Where the graph can break} Let $Z_N=Z(N)$ if $N\not\equiv0$, and $Z_N=\varnothing$ otherwise. Define the barrier set
+\[
+ \mathcal B=\{0\}\cup Z(B)\cup Z(B')\cup Z(M)\cup Z_N .
+\]
+The first three sets exclude points where division or the sign of $V$ could fail. The last two control the derivative on each remaining interval with $V>0$. A barrier may itself be a witness: a gap argument must therefore find a barrier strictly between successive points, not merely at an endpoint. If $N\equiv0$ we use constancy of $V$ instead of a zero count for $N$.
+\newpage
+\subsection*{From spatial zeros to event values}
+A bound on the number of spatial witnesses would be false. The point of the following argument is to charge a gap only when its endpoints represent different variances.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+\draw[black!50,->] (-1.15,0)--(11.85,0) node[right] {$x$};
+\draw[accent,very thick] (0,0)--(10.5,0);
+\foreach \x/\s in {0/u,10.5/v}{
+  \fill[accent] (\x,0) circle (2.6pt);
+  \node[below=4pt] at (\x,0) {$\s$};
+  \node[accent,above=5pt] at (\x,0) {$T(\s)=0$};}
+\draw[accent,thin] (0,.82)--(0,1.08)--(10.5,1.08)--(10.5,.82);
+\node[fill=white,text=accent,inner xsep=9pt] at (5.25,1.08) {$V(u)\ne V(v)$};
+\fill[rust] (4.35,.15)--(4.5,0)--(4.35,-.15)--(4.2,0)--cycle;
+\node[rust,below=5pt] at (4.35,0) {$b\in\mathcal B$};
+\draw[rust,thin,<-] (4.6,.12)--(5.05,.48)--(5.45,.48) node[right] {strictly inside $(u,v)$};
+\end{tikzpicture}
+\caption{Consecutive spatial witnesses for different variances. Even if a witness is itself a barrier, the open gap contains another one. Disjoint gaps therefore require distinct barriers.}\label{diagram}
+\end{figure}
+\begin{proof}[Proof of Theorem~\ref{main}]
+The case $B\equiv0$ was settled above. Otherwise $\mathcal B$ is finite by Table~\ref{bounds}. Choose any finite set of off-center variances and one witnessing point for each. These points are distinct because $V$ is single-valued. Order the points, not the variances.
+
+Suppose a consecutive open gap $(u,v)$ misses $\mathcal B$. On $[u,v]$ we have $xBB'\ne0$, including at the witnesses. Thus $V$ is continuous and never zero. By continuity, $V>0$ and $aB<0$ persist from $u$ throughout the segment. If $N\equiv0$, then $V'=0$ on the gap, contradicting $V(u)\ne V(v)$ by the mean value theorem. Otherwise $T(u)=T(v)=0$ and Rolle gives $T'=0$ in the gap, impossible by \eqref{factor}.
+
+Each disjoint open gap therefore uses a different point of $\mathcal B$. Every finite selection has size at most $|\mathcal B|+1$, so $\Off$ is finite and
+\[
+ |\Off|\le 2+(2n-2)+(2n-1)+2(4p-1)=4n^2+8n-3.
+\]
+Adding at most five variances by Lemma~\ref{split} gives the claim.
+\end{proof}
+\topic{An event without a change of count} The following example is outside the formal statements. Take $n=1$, $a=1$, $B(x)=-e^{-1/8}e^{-x^2/2}$ and $[L,R]=[1/2,1]$. Then $F_1\equiv0$. Every interior point witnesses the same event, and both endpoints vanish. Nevertheless $C(w)=0$ throughout a neighborhood of $1$.
+
+Indeed, the numerator in \eqref{level} at $w=1$ is $5-4x^2\ge1$ on this window. It stays positive uniformly for nearby $w$. The added term $e^{-H_x(w)}$ therefore decreases strictly in $w$ throughout the window. The slice is everywhere positive just before $1$ and everywhere negative just after it. At $1$ the strict sign test fails at every point. In this example a count of witnesses would be infinite, while discarding all events with unchanged counts would discard a whole zero slice.
+\newpage
+\section{Recovery of the flip counts}\label{recovery}
+For real $u,v$ let $\seg{u}{v}=[\min(u,v),\max(u,v)]$. For a set $I$ of positive variances write $C[I]=\{C(w):w\in I\}$.
+\begin{theorem}[Variance representatives]\label{assembly}
+For \eqref{model}, let $n\ge1$, $t_i>0$, $a\ne0$ and $L<R$, with real coefficients and centers. Then $\Int=\Cent\cup\Off$, and $E$ is finite with $|E|\le4n^2+8n+2$. The flip set is finite at every $w>0$. For $u,v>0$,
+\[
+ \seg{u}{v}\cap E=\varnothing\quad\Longrightarrow\quad C(u)=C(v).
+\]
+For every $I=[\ell,h]$ with $0<\ell\le h$ there exists a finite $S\subseteq I$ with
+\begin{equation}\label{size}
+ |S|\le 2|E\cap I|+1,\qquad |S|\le 8n^2+16n+5.
+\end{equation}
+For each $w\in I$ some $s\in S$ satisfies both $C(w)=C(s)$ and either $s=w$ or $\seg{w}{s}\cap E=\varnothing$. Moreover $C[I]=C[S]$.
+\end{theorem}
+\begin{proof}
+The first assertions are Lemma~\ref{split} and Theorem~\ref{main}. Fix $w>0$. The last term of \eqref{model} is one more Gaussian with a constant spatial coefficient. Unless $F_w\equiv0$, Theorem~\ref{weighted} makes all its zeros finite in number. In the exceptional case no zero satisfies the strict sign condition, so the flip set is empty.
+
+\topic{Persistence of simple roots} Take $w_0>0$ outside $E$. Neither endpoint is a root, so the slice is not identically zero. Each of its finitely many roots in $[L,R]$ is interior and simple. Near a simple root the spatial derivative keeps a strict sign; the mean value theorem gives the required signs for every pair of sufficiently close points on opposite sides.
+
+Both $F_w(x)$ and its spatial derivative are jointly continuous for $w>0$. Around each root take a closed spatial interval inside $(L,R)$, with the root in its interior, small enough that the intervals are disjoint and that the derivative has fixed strict sign on each interval for all $w$ close to $w_0$. The two endpoint values on each interval have opposite signs at $w_0$, hence also for nearby $w$. Strict monotonicity and the intermediate value theorem give exactly one simple root in each interval.
+
+The complement in $[L,R]$ of the interiors of these intervals is compact and free of roots at $w_0$. For each point of the complement, joint continuity gives a product neighborhood on which $F$ is nonzero. A finite spatial subcover and intersection of the corresponding variance neighborhoods exclude all other zeros uniformly. This works also if there were no roots. Thus $C$ is locally constant outside $E$. On an event-free closed segment between positive variances each level set and its complement are relatively open, so connectedness gives constancy.
+
+\topic{Sampling the band} Take every event in $I$ and one point from each nonempty component of $I\setminus E$. The $k=|I\cap E|$ ordered events leave at most $k+1$ intervals, allowing half-closed end intervals and singleton bands. Hence $|S|\le2k+1$ and Theorem~\ref{main} gives \eqref{size}. An event represents itself. Every other $w$ shares an interval with its representative, so their entire closed segment avoids $E$ and their counts agree. This proves $C[I]\subseteq C[S]$; the reverse inclusion follows from $S\subseteq I$.
+\end{proof}
+\newpage
+\section{Formal verification}\label{verification}
+Table~\ref{corresp} gives the starting lines of the three \id{Sentinel} declarations checked in Lean~4.35.0.
+\begin{table}[H]
+\centering\small
+\caption{Exact correspondence. C and M denote \id{Challenge.lean} and \id{src/Main.lean}.}\label{corresp}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrll@{}}
+\toprule Declaration & C & M & Result & Supporting theorem\\\midrule
+\id{zero\_count}&76&15&Theorem~\ref{weighted}&\id{gauss\_zero\_bound}\\
+\id{quadratic\_event\_bound}&86&22&Theorem~\ref{main}&\id{event\_bound}\\
+\id{sentinelBifurcationV2}&96&29&Theorem~\ref{assembly}&\id{sentinel\_assembly}\\\bottomrule
+\end{tabular*}
+\end{table}
+\topic{Scope of the proofs} Three extensions are proved only in the text. For the square map in Lemma~\ref{jet}, Lean checks injectivity for arbitrary site orders and uses surjectivity for uniform order $d+1$; the general square case follows here by dimension. Lean uses \eqref{factor} with $aB(x)<0$; the calculation here holds for either sign when $a\ne0$, $xBB'\ne0$ and $V>0$. For the $B'$ row of Table~\ref{bounds}, Lean obtains $B'\not\equiv0$ from an off-center witness. Here decay suffices given only $B\not\equiv0$.
+
+The local import closure of \id{Main} has 40 files and 4,506 lines including itself; \id{src} has 45 files and 4,598 lines. The separate specification has 114 lines. Counts include blank lines and comments. Mathlib revision: \id{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+
+The sandboxed \id{lake comparator --paranoid} comparison accepted all three targets with \id{nanoda}, \id{lean-default}, \id{leanchecker-paranoid}, \id{lean4lean}, \id{con-leche} and \id{con-ron}. For each, \id{\#print axioms} reports exactly \id{propext}, \id{Classical.choice} and \id{Quot.sound}. These checks concern formal statements and proofs, not historical comparisons or the exposition. The following SHA-256 values identify the two entry files, not the entire dependency tree.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule File & SHA-256\\\midrule
+\id{Challenge.lean}&\id{2a434cbf78580b3fb6be0f69b776a9f5298a245c418b8ae006bd360ce88aee51}\\
+\id{src/Main.lean}&\id{a6d383e748c1a23d56ff8e3b8a9a10663e075ffe54e43a0369268b40b42e33d0}\\\bottomrule
+\end{tabular}
+\end{center}
+\topic{Reproduction} With the pinned dependencies and the toolchain binaries on the path, run \id{lake build} and the comparison above from the project root. The companion README gives the axiom queries and source census.
+\topic{AI assistance} AI systems assisted with mathematical argument development, Lean formalization, literature checks and drafting. The automated checks establish neither novelty nor an independent human review.
+{\raggedright
+\begin{thebibliography}{9}
+\bibitem{AKR} J. M. Aldaz, O. Kounchev and H. Render, \emph{Bernstein operators for exponential polynomials}, Constr. Approx. \textbf{29} (2009), 345--367. \href{https://arxiv.org/abs/0805.1618}{arXiv:0805.1618}.
+\bibitem{BKLNZ} G. Binyamini, A. Kiro, A. Logunov, D. Novikov and D. Zakharov, \emph{Estimating the number of real zeros of linear combinations of radicals of polynomials}, \href{https://arxiv.org/abs/2609.02871v1}{arXiv:2609.02871v1} (2026), Section~3.
+\bibitem{BHL} S. Bonaccorsi, B. Hanzon and G. Lombardi, \emph{Non-negativity and zero isolation for generalized mixtures of densities}, \href{https://arxiv.org/abs/2305.10313v1}{arXiv:2305.10313v1} (2023), Section~4.
+\bibitem{D} D. Darrow, \emph{Sharp Gaussian approximation on the line}, \href{https://arxiv.org/abs/2612.31705v1}{arXiv:2612.31705v1} (2026), Sections~5--6, 8.
+\bibitem{KMV} A. T. Kalai, A. Moitra and G. Valiant, \emph{Efficiently learning mixtures of two Gaussians}, \href{https://people.csail.mit.edu/moitra/docs/2g-full.pdf}{full version, April 8, 2010}, Proposition~7 and Appendix~D.
+\bibitem{MV} A. Moitra and G. Valiant, \emph{Settling the polynomial learnability of mixtures of Gaussians}, \href{https://arxiv.org/abs/1004.4223v1}{arXiv:1004.4223v1} (2010), Proposition~19.
+\bibitem{S} I. J. Schoenberg, \emph{On variation-diminishing integral operators of the convolution type}, Proc. Natl. Acad. Sci. USA \textbf{34} (1948), 164--169. \href{https://doi.org/10.1073/pnas.34.4.164}{doi:10.1073/pnas.34.4.164}.
+\bibitem{V1} D. Tarkenton, \emph{Project Sentinel: Variance Bifurcations and Exact Gamma-Flip Count Recovery}, companion manuscript (December 28, 2026), V1 specification, lines 51--66.
+\bibitem{ZZ} Y. Zhang and Q. Zhang, \emph{Solving the Ho--Nguyen conjecture for Gaussian mixtures: applications to mixtures of experts}, \href{https://arxiv.org/abs/2610.27265v1}{arXiv:2610.27265v1} (2026), Appendix~B.3.
+\end{thebibliography}}
+\end{document}

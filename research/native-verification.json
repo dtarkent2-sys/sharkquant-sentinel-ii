@@ -1,0 +1,32 @@
+{
+  "project": "sentinel-quadratic-v2",
+  "paper_run": {
+    "id": 28,
+    "status": "approved",
+    "author_model": "gpt-6.3-astra-900k",
+    "referee_model": "gpt-6.2-sol-900k",
+    "revision_round": 1,
+    "verdict": "approved",
+    "created_at": 1798613727.5772662,
+    "finished_at": 1798617097.8090293
+  },
+  "verification": {
+    "id": 151,
+    "mode": "paranoid",
+    "status": "accepted",
+    "exit_code": 0,
+    "challenge_sha256": "2a434cbf78580b3fb6be0f69b776a9f5298a245c418b8ae006bd360ce88aee51",
+    "solution_sha256": "a6d383e748c1a23d56ff8e3b8a9a10663e075ffe54e43a0369268b40b42e33d0",
+    "kernels": [
+      "nanoda",
+      "lean-default",
+      "leanchecker-paranoid",
+      "lean4lean",
+      "con-leche",
+      "con-ron"
+    ]
+  },
+  "paper_sha256": "faa6f01b081130d03258a549f18ab2cb5aac2c7681668c5364eddf176d9167b5",
+  "tex_sha256": "f427ff11db11f54feb555ab821aa3c0fea1c09ac2e2d22c082c64e577979b815",
+  "main_import_closure_sha256": "455ff688f1a3eab518cb9808172f73f7363937e298f7e6d9a77d99cdae34a225"
+}
